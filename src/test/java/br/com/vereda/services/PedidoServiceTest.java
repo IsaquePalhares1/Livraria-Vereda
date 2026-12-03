@@ -213,4 +213,40 @@ public class PedidoServiceTest {
         assertEquals(1, livro.getQuantidade_estoque());
         verify(pedidoRepository, never()).save(any(Pedido.class));
     }
+
+
+    @Test
+    @DisplayName("Deve criar pedido com sucesso, mesmo com livros repetidos na list de itens")
+    void deveCriarPedidoComSucessoMesmoComLivrosRepetidos() {
+
+        // Arrange
+        PedidoRequestDTO request = new PedidoRequestDTO(
+                1L, 1L, List.of(new ItemPedidoRequestDTO(1L, (short) 2), new ItemPedidoRequestDTO(1L, (short) 3) ));
+
+        Usuario usuario = new Usuario("João", "joao@email.com", "joao123", "senha123");
+        ReflectionTestUtils.setField(usuario, "id", 1L);
+
+        Endereco endereco = new Endereco();
+        endereco.setUsuario(usuario);
+
+        // Estoque 5 e pedido de 2 + 3 = 5: deve sobrar 0. Preço 50 x 5= 250.
+        Livro livro = new Livro();
+        livro.setQuantidade_estoque(5);
+        livro.setPreco(new BigDecimal("50.00"));
+
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
+        when(enderecoRepository.findById(1L)).thenReturn(Optional.of(endereco));
+        when(livroRepository.findWithLockById(1L)).thenReturn(Optional.of(livro));
+
+        // Act
+        PedidoResponseDTO resposta = pedidoService.criarPedido(request);
+
+        // Assert
+        assertEquals("PENDENTE", resposta.status());
+        assertEquals(new BigDecimal("250.00"), resposta.valor_total());
+        assertEquals(1, resposta.itens().size());
+        assertEquals((short)5, resposta.itens().get(0).quantidade());
+        assertEquals(0, livro.getQuantidade_estoque());
+        verify(pedidoRepository, times(1)).save(any(Pedido.class));
+    }
 }
