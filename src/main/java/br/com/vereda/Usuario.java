@@ -2,6 +2,7 @@ package br.com.vereda;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
@@ -30,6 +31,9 @@ public class Usuario {
 
     @Column(length = 15)
     private String telefone;
+
+    @Column(name = "saldo", precision = 10, scale = 2, nullable = false)
+    private BigDecimal saldo = BigDecimal.ZERO;
 
     /** Construtor padrão exigido pelo JPA. */
     public Usuario() {
@@ -96,6 +100,14 @@ public class Usuario {
 
     public void setTelefone(String telefone) {
         this.telefone = telefone;
+    }
+
+    public BigDecimal getSaldo() {
+        return saldo;
+    }
+
+    public void setSaldo(BigDecimal saldo) {
+        this.saldo = saldo;
     }
 
     /**
